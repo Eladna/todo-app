@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Test Todo App</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    !--Get your own code at fontawesome.com-->
+
+
+</head>
+
+<body>
+
+<div class="container">
+<h1><i class="fa-solid fa-thumbs-up"></i> Test Todo List!!!!!</h1>
+<button onclick="deleteTodo(${index})">
+    <i class="fa-solid fa-trash"></i>
+    </button>
+
+<input id="task" placeholder="Add something ...">
+<button onclick="addTodo()">Add</button>
+
+<ul id="list"></ul>
+
+</div>
+
+<script>
+
+async function loadTodos() {
+
+    const res = await fetch("/todos");
+    const data = await res.json();
+
+    const list = document.getElementById("list");
+    list.innerHTML = "";
+
+    data.forEach((todo, index) => {
+
+        const li = document.createElement("li");
+
+        li.innerHTML =
+        `${todo.task} 
+        <button onclick="deleteTodo(${index})">❌</button>`;
+
+        list.appendChild(li);
+
+    });
+}
+
+async function addTodo() {
+
+    const task = document.getElementById("task").value;
+
+    await fetch("/todos", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({task: task})
+    });
+
+    document.getElementById("task").value = "";
+
+    loadTodos();
+}
+
+async function deleteTodo(index) {
+
+    await fetch(`/todos/${index}`, {
+        method: "DELETE"
+    });
+
+    loadTodos();
+}
+
+loadTodos();
+
+</script>
+
+</body>
+</html>
